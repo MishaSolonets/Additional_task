@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мітки на карті (KML / GPX)</title>
+
+  <!-- Підключення стилів і бібліотеки Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    .controls {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #status {
+      color: #444;
+      font-size: 14px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 12px;
+    }
+    #map {
+      height: 820px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .sidebar {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    #markerList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    #markerList li {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #markerList li:hover {
+      background: #f0f6ff;
+    }
+  </style>
+</head>
+<body>
+  <h2>Відображення міток на карті</h2>
+  <div class="controls">
+    <input type="file" id="fileInput" accept=".kml,.gpx,.xml">
+    <span id="status">Оберіть .kml або .gpx</span>
+  </div>
+  <div class="layout">
+    <div id="map"></div>
+    <div class="sidebar">
+      <h3>Список міток</h3>
+      <ul id="markerList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const map = L.map('map').setView([49.9935, 36.2304], 12);
+    L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+    const fileInput = document.getElementById('fileInput');
+    const statusText = document.getElementById('status');
+    const markerList = document.getElementById('markerList');
+
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(reader.result, 'application/xml');
+        if (xml.getElementsByTagName('parsererror').length > 0) {
+          statusText.textContent = 'Помилка: файл не є коректним XML.';
+          return;
+        }
+
+        const points = [];
+        const placemarks = xml.getElementsByTagName('Placemark');
+        for (const item of placemarks) {
+          const coordsTag = item.getElementsByTagName('coordinates')[0];
+          if (!coordsTag) continue;
+          const parts = coordsTag.textContent.trim().split(/\s+/)[0].split(',');
+          const lon = parseFloat(parts[0]);
+          const lat = parseFloat(parts[1]);
+          if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+          const nameTag = item.getElementsByTagName('name')[0];
+          const descTag = item.getElementsByTagName('description')[0];
+          points.push({
+            name: nameTag ? nameTag.textContent.trim() : 'Без назви',
+            desc: descTag ? descTag.textContent.trim() : 'Без опису',
+            lat,
+            lon
+          });
+        }
+
+        const waypoints = xml.getElementsByTagName('wpt');
+        for (const item of waypoints) {
+          const lat = parseFloat(item.getAttribute('lat'));
+          const lon = parseFloat(item.getAttribute('lon'));
+          if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+          const nameTag = item.getElementsByTagName('name')[0];
+          const descTag = item.getElementsByTagName('desc')[0] || item.getElementsByTagName('cmt')[0];
+          points.push({
+            name: nameTag ? nameTag.textContent.trim() : 'Без назви',
+            desc: descTag ? descTag.textContent.trim() : 'Без опису',
+            lat,
+            lon
+          });
+        }
+
+        markersLayer.clearLayers();
+        markerList.innerHTML = '';
+        if (points.length === 0) {
+          statusText.textContent = 'У файлі не знайдено міток (Placemark або wpt).';
+          return;
+        }
+
+        const bounds = [];
+        for (const p of points) {
+          const popup = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = p.name;
+          const desc = document.createElement('p');
+          desc.style.margin = '4px 0 0';
+          desc.textContent = p.desc;
+          popup.append(title, desc);
+          const marker = L.marker([p.lat, p.lon]).bindPopup(popup).addTo(markersLayer);
+          bounds.push([p.lat, p.lon]);
+          const li = document.createElement('li');
+          li.textContent = `${p.name} (${p.lat.toFixed(4)}, ${p.lon.toFixed(4)})`;
+          li.addEventListener('click', () => {
+            map.setView([p.lat, p.lon], 15);
+            marker.openPopup();
+          });
+          markerList.appendChild(li);
+        }
+      };
+
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>

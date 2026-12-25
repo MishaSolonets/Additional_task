@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <Placemark>
+      <name>Завод кормових дріжджів</name>
+      <description>Територія заводу</description>
+      <Point>
+        <coordinates>35.873269,49.923937,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Ейфелева вежа</name>
+      <description>Головний символ Франції на Марсовому полі</description>
+      <Point><coordinates>2.2945,48.8584,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Колізей</name>
+      <description>Найбільший античний амфітеатр у світі</description>
+      <Point><coordinates>12.4922,41.8902,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Саграда Фамілія</name>
+      <description>Базиліка архітектора Антоніо Гауді</description>
+      <Point><coordinates>2.1744,41.4036,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Бранденбурзькі ворота</name>
+      <description>Історичний пам'ятник у центрі Берліна</description>
+      <Point><coordinates>13.3777,52.5163,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Карлів міст</name>
+      <description>Середньовічний кам'яний міст через річку Влтаву</description>
+      <Point><coordinates>14.4114,50.0865,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Палац культури і науки</name>
+      <description>Найвідоміша висотка та оглядовий майданчик Варшави</description>
+      <Point><coordinates>21.0067,52.2318,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Будівля парламенту</name>
+      <description>Неоготична резиденція парламенту на березі Дунаю</description>
+      <Point><coordinates>19.0457,47.5071,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Собор Святого Стефана</name>
+      <description>Головний готичний собор Австрії</description>
+      <Point><coordinates>16.3738,48.2085,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Біг-Бен</name>
+      <description>Годинникова вежа Вестмінстерського палацу</description>
+      <Point><coordinates>-0.1246,51.5007,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Акрополь</name>
+      <description>Античний архітектурний комплекс із Парфеноном</description>
+      <Point><coordinates>23.7257,37.9715,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Рейксмузей</name>
+      <description>Національний художній музей Нідерландів</description>
+      <Point><coordinates>4.8852,52.3600,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Собор Дуомо</name>
+      <description>Мармуровий готичний собор у центрі Мілана</description>
+      <Point><coordinates>9.1919,45.4642,0</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>
